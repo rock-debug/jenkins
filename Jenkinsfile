@@ -6,6 +6,7 @@ pipeline {
     environment {
         IMAGE_NAME = "]rockdebug/jenkins-flask-app"
         IMAGE_TAG = "${BUILD_NUMBER}"
+        PYTHON = 'C:/Users/ryant/AppData/Local/Programs/Python/Python312/python.exe'
     }
 
     stages {
