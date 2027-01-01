@@ -15,6 +15,14 @@ pipeline {
                 checkout scm
             }
         }
+        stage('Check Environment') {
+            steps {
+            bat 'echo %PATH%'
+            bat 'where python'
+            bat 'where py'
+            bat 'where docker'
+            }
+        }
 
         stage('Install Dependencies') {
             steps {
