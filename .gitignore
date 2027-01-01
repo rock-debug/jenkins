@@ -1,0 +1,6 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+bandit-report.json
+.env
