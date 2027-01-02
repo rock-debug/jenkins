@@ -4,7 +4,7 @@ pipeline {
 
     environment {
         PYTHON = "C:/Users/ryant/AppData/Local/Programs/Python/Python312/python.exe"
-        DOCKER = "C:/Program Files/Docker/Docker/resources/bin/docker.exe"
+        DOCKER = "C:/Users/ryant/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe"
 
         IMAGE_NAME = "YOUR_DOCKERHUB_USERNAME/jenkins-flask-app"
         IMAGE_TAG = "${BUILD_NUMBER}"
