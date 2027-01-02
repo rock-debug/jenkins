@@ -1,8 +1,11 @@
+
 pipeline {
     agent any
 
     environment {
         PYTHON = "C:/Users/ryant/AppData/Local/Programs/Python/Python312/python.exe"
+        DOCKER = "C:/Program Files/Docker/Docker/resources/bin/docker.exe"
+
         IMAGE_NAME = "YOUR_DOCKERHUB_USERNAME/jenkins-flask-app"
         IMAGE_TAG = "${BUILD_NUMBER}"
     }
@@ -40,10 +43,16 @@ pipeline {
             }
         }
 
+        stage('Check Docker') {
+            steps {
+                bat '"%DOCKER%" version'
+            }
+        }
+
         stage('Build Docker Image') {
             steps {
-                bat 'docker build -t %IMAGE_NAME%:%IMAGE_TAG% .'
-                bat 'docker tag %IMAGE_NAME%:%IMAGE_TAG% %IMAGE_NAME%:latest'
+                bat '"%DOCKER%" build -t %IMAGE_NAME%:%IMAGE_TAG% .'
+                bat '"%DOCKER%" tag %IMAGE_NAME%:%IMAGE_TAG% %IMAGE_NAME%:latest'
             }
         }
 
@@ -54,10 +63,10 @@ pipeline {
                     usernameVariable: 'DOCKER_USER',
                     passwordVariable: 'DOCKER_PASS'
                 )]) {
-                    bat 'echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin'
-                    bat 'docker push %IMAGE_NAME%:%IMAGE_TAG%'
-                    bat 'docker push %IMAGE_NAME%:latest'
-                    bat 'docker logout'
+                    bat 'echo %DOCKER_PASS% | "%DOCKER%" login -u %DOCKER_USER% --password-stdin'
+                    bat '"%DOCKER%" push %IMAGE_NAME%:%IMAGE_TAG%'
+                    bat '"%DOCKER%" push %IMAGE_NAME%:latest'
+                    bat '"%DOCKER%" logout'
                 }
             }
         }
