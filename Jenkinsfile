@@ -1,12 +1,10 @@
-
 pipeline {
-
     agent any
 
     environment {
-        IMAGE_NAME = "]rockdebug/jenkins-flask-app"
+        PYTHON = "C:/Users/ryant/AppData/Local/Programs/Python/Python312/python.exe"
+        IMAGE_NAME = "YOUR_DOCKERHUB_USERNAME/jenkins-flask-app"
         IMAGE_TAG = "${BUILD_NUMBER}"
-        PYTHON = 'C:/Users/ryant/AppData/Local/Programs/Python/Python312/python.exe'
     }
 
     stages {
@@ -16,32 +14,29 @@ pipeline {
                 checkout scm
             }
         }
-        stage('Check Environment') {
+
+        stage('Check Python') {
             steps {
-            bat 'echo %PATH%'
-            bat 'where python'
-            bat 'where py'
-            bat 'where docker'
+                bat '"%PYTHON%" --version'
             }
         }
 
         stage('Install Dependencies') {
             steps {
-                bat 'python -m pip install -r requirements.txt'
-                bat 'python -m pip install bandit'
+                bat '"%PYTHON%" -m pip install -r requirements.txt'
+                bat '"%PYTHON%" -m pip install bandit'
             }
         }
 
         stage('Test Application') {
             steps {
-                bat 'python -m py_compile app.py'
-                echo 'Python syntax check passed'
+                bat '"%PYTHON%" -m py_compile app.py'
             }
         }
 
         stage('Security Scan') {
             steps {
-                bat 'python -m bandit -c bandit.yaml -r app.py -f json -o bandit-report.json'
+                bat '"%PYTHON%" -m bandit -c bandit.yaml -r app.py -f json -o bandit-report.json'
             }
         }
 
@@ -54,20 +49,15 @@ pipeline {
 
         stage('Push to Docker Hub') {
             steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'dockerhub-credentials',
-                        usernameVariable: 'DOCKER_USER',
-                        passwordVariable: 'DOCKER_PASS'
-                    )
-                ]) {
-                    bat '''
-                    @echo off
-                    echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin
-                    docker push %IMAGE_NAME%:%IMAGE_TAG%
-                    docker push %IMAGE_NAME%:latest
-                    docker logout
-                    '''
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS'
+                )]) {
+                    bat 'echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin'
+                    bat 'docker push %IMAGE_NAME%:%IMAGE_TAG%'
+                    bat 'docker push %IMAGE_NAME%:latest'
+                    bat 'docker logout'
                 }
             }
         }
@@ -84,7 +74,7 @@ pipeline {
         }
 
         failure {
-            echo 'CI/CD Pipeline failed!'
+            echo 'CI/CD Pipeline failed. Check the console output.'
         }
     }
 }
