@@ -63,7 +63,19 @@ pipeline {
                     usernameVariable: 'DOCKER_USER',
                     passwordVariable: 'DOCKER_PASS'
                 )]) {
-                    bat 'echo %DOCKER_PASS% | "%DOCKER%" login -u %DOCKER_USER% --password-stdin'
+
+                    powershell '''
+                        $ErrorActionPreference = "Stop"
+
+                        $env:DOCKER_PASS | & $env:DOCKER login `
+                            --username $env:DOCKER_USER `
+                            --password-stdin
+
+                        if ($LASTEXITCODE -ne 0) {
+                            exit $LASTEXITCODE
+                        }
+                    '''
+
                     bat '"%DOCKER%" push %IMAGE_NAME%:%IMAGE_TAG%'
                     bat '"%DOCKER%" push %IMAGE_NAME%:latest'
                     bat '"%DOCKER%" logout'
